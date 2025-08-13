@@ -1,0 +1,203 @@
+<!-- myapp/templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DocConnect{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f9fafb;
+            --bg polgny-dark: #111827;
+            --bg-secondary: #ffffff;
+            --text-primary: #111827;
+            --accent-blue: #1e3a8a;
+            --accent-teal: #2dd4bf;
+            --accent-gold: #f59e0b;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --text-primary: #f9fafb;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            transform: scale(1.05);
+            background-color: var(--accent-teal);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(45, 212, 191, 0.5);
+        }
+        .btn-ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-ripple::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            top: var(--y);
+            left: var(--x);
+            animation: ripple 0.6s ease-out;
+        }
+        @keyframes ripple {
+            to { transform: scale(2); opacity: 0; }
+        }
+        .dropdown-menu {
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed top-0 left-0 w-64 h-screen bg-[var(--bg-secondary)] shadow-lg flex flex-col transition-transform duration-300 z-50 glassmorphism">
+        <div class="p-6 text-[var(--accent-blue)] text-2xl font-bold font-['Poppins'] flex items-center justify-between">
+            <span>DocConnect</span>
+            <button id="close-sidebar" class="md:hidden text-[var(--text-primary)] text-xl">✕</button>
+        </div>
+        <nav class="flex-1 px-4 space-y-2">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="sidebar-link {% if request.path == '/' %}active{% endif %} flex items-center space-x-3 p-3 rounded-lg text-[var(--text-primary)] hover:text-white transition-all duration-200">
+                    <span>🏠</span><span>Dashboard</span>
+                </a>
+                {% if role == 'patient' %}
+                    <a href="{% url 'doctor_list' %}" class="sidebar-link {% if request.path == '/doctors/' %}active{% endif %} flex items-center space-x-3 p-3 rounded-lg text-[var(--text-primary)] hover:text-white transition-all duration-200">
+                        <span>🩺</span><span>Find Doctors</span>
+                    </a>
+                    <a href="{% url 'book_appointment' %}" class="sidebar-link {% if request.path == '/book/' %}active{% endif %} flex items-center space-x-3 p-3 rounded-lg text-[var(--text-primary)] hover:text-white transition-all duration-200">
+                        <span>📅</span><span>Book Appointment</span>
+                    </a>
+                {% endif %}
+                <a href="{% url 'profile' %}" class="sidebar-link {% if request.path == '/profile/' %}active{% endif %} flex items-center space-x-3 p-3 rounded-lg text-[var(--text-primary)] hover:text-white transition-all duration-200">
+                    <span>👤</span><span>Profile</span>
+        <a href="{% url 'logout' %}" class="sidebar-link flex items-center space-x-3 p-3 rounded-lg text-[var(--text-primary)] hover:text-white transition-all duration-200">
+    <span>🚪</span><span>Logout</span>
+</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="sidebar-link {% if request.path == '/login/' %}active{% endif %} flex items-center space-x-3 p-3 rounded-lg text-[var(--text-primary)] hover:text-white transition-all duration-200">
+                    <span>🔐</span><span>Login</span>
+                </a>
+                <a href="{% url 'register' %}" class="sidebar-link {% if request.path == '/register/' %}active{% endif %} flex items-center space-x-3 p-3 rounded-lg text-[var(--text-primary)] hover:text-white transition-all duration-200">
+                    <span>✍️</span><span>Register</span>
+                </a>
+            {% endif %}
+            {% if user.is_superuser %}
+                <a href="{% url 'admin:index' %}" class="sidebar-link {% if request.path == '/admin/' %}active{% endif %} flex items-center space-x-3 p-3 rounded-lg text-[var(--text-primary)] hover:text-white transition-all duration-200">
+                    <span>⚙️</span><span>Admin Panel</span>
+                </a>
+            {% endif %}
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col ml-0 md:ml-64">
+        <!-- Header -->
+        <header class="bg-[var(--bg-secondary)] p-4 shadow flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <button id="open-sidebar" class="md:hidden text-[var(--text-primary)] text-2xl">☰</button>
+                <h1 class="text-2xl font-bold text-[var(--text-primary)] font-['Poppins']">{% block header_title %}DocConnect{% endblock %}</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" class="text-[var(--text-primary)] text-xl">🌙</button>
+                {% if user.is_authenticated %}
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-full bg-[var(--accent-teal)] flex items-center justify-center cursor-pointer text-white">👤</div>
+                        <div id="dropdown-menu" class="dropdown-menu absolute right-0 mt-2 w-48 bg-[var(--bg-secondary)] shadow-lg rounded-lg py-2 hidden opacity-0 transform -translate-y-2">
+                            <a href="{% url 'profile' %}" class="block px-4 py-2 text-[var(--text-primary)] hover:bg-[var(--accent-teal)] hover:text-white">Profile</a>
+                            <a href="{% url 'logout' %}" class="block px-4 py-2 text-[var(--text-primary)] hover:bg-[var(--accent-teal)] hover:text-white">Logout</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Main -->
+        <main class="p-6">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message bg-[var(--bg-secondary)] p-4 rounded-lg shadow-lg glassmorphism mb-4 {% if message.tags == 'success' %}text-[var(--accent-teal)]{% elif message.tags == 'error' %}text-red-600{% elif message.tags == 'warning' %}text-yellow-600{% else %}text-[var(--text-primary)]{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        themeToggle.addEventListener('click', () => {
+            body.dataset.theme = body.dataset.theme === 'dark' ? 'light' : 'dark';
+            themeToggle.textContent = body.dataset.theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', body.dataset.theme);
+        });
+        if (localStorage.getItem('theme') === 'dark') {
+            body.dataset.theme = 'dark';
+            themeToggle.textContent = '☀️';
+        }
+
+        // Sidebar Toggle
+        const openSidebar = document.getElementById('open-sidebar');
+        const closeSidebar = document.getElementById('close-sidebar');
+        const sidebar = document.getElementById('sidebar');
+        openSidebar.addEventListener('click', () => sidebar.classList.add('open'));
+        closeSidebar.addEventListener('click', () => sidebar.classList.remove('open'));
+
+        // Dropdown Menu
+        const profile = document.querySelector('.relative > div');
+        const dropdownMenu = document.getElementById('dropdown-menu');
+        if (profile && dropdownMenu) {
+            profile.addEventListener('click', () => {
+                dropdownMenu.classList.toggle('hidden');
+                dropdownMenu.classList.toggle('opacity-0');
+                dropdownMenu.classList.toggle('-translate-y-2');
+            });
+        }
+
+        // Button Ripple Effect
+        document.querySelectorAll('.btn-ripple').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                btn.style.setProperty('--x', `${x - 50}px`);
+                btn.style.setProperty('--y', `${y - 50}px`);
+                btn.classList.add('rippling');
+                setTimeout(() => btn.classList.remove('rippling'), 600);
+            });
+        });
+
+        // GSAP Animations
+        gsap.from('header', { y: -50, opacity: 0, duration: 0.8, ease: 'power3.out' });
+        gsap.from('main', { y: 50, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.4 });
+    </script>
+</body>
+</html>

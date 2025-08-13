@@ -1,0 +1,40 @@
+<!-- myapp/templates/register.html -->
+{% extends 'base.html' %}
+
+{% block title %}Register | DocConnect{% endblock %}
+{% block header_title %}Register{% endblock %}
+
+{% block content %}
+<div class="bg-[var(--bg-secondary)] p-6 rounded-lg shadow-lg glassmorphism max-w-md mx-auto">
+    <h2 class="text-2xl font-semibold text-[var(--text-primary)] font-['Poppins'] mb-6">Register</h2>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-[var(--text-primary)]">{{ field.label }}</label>
+                {% if field.name == 'role' %}
+                    <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)]">
+                        {% for value, label in field.field.choices %}
+                            <option value="{{ value }}" {% if field.value == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                {% elif field.name == 'date_of_birth' %}
+                    <input type="date" name="{{ field.name }}" id="{{ field.id_for_label }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)]" {% if field.value %}value="{{ field.value|date:'Y-m-d' }}"{% endif %}>
+                {% elif field.name == 'address' or field.name == 'bio' %}
+                    <textarea name="{{ field.name }}" id="{{ field.id_for_label }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)]" rows="3">{% if field.value %}{{ field.value }}{% endif %}</textarea>
+                {% else %}
+                    <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" id="{{ field.id_for_label }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)]" {% if field.value %}value="{{ field.value }}"{% endif %}>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="error text-red-600 text-sm mt-1">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn-ripple w-full bg-[var(--accent-blue)] text-white py-2 rounded-lg hover:bg-blue-800 font-semibold transition-colors">Register</button>
+    </form>
+</div>
+{% endblock %}
+
+<script>
+    gsap.from('.form-group', { y: 30, opacity: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out', delay: 0.6 });
+</script>

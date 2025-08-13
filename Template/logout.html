@@ -1,0 +1,17 @@
+<!-- myapp/templates/logout.html -->
+{% extends 'base.html' %}
+
+{% block title %}Logout | DocConnect{% endblock %}
+{% block header_title %}Logout{% endblock %}
+
+{% block content %}
+<div class="bg-[var(--bg-secondary)] p-6 rounded-lg shadow-lg glassmorphism max-w-md mx-auto">
+    <h2 class="text-2xl font-semibold text-[var(--text-primary)] font-['Poppins'] mb-6">Logout</h2>
+    <p class="text-[var(--text-primary)] mb-4">Are you sure you want to log out?</p>
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="w-full bg-[var(--accent-blue)] text-white py-2 rounded-lg hover:bg-blue-800 font-semibold transition-colors">Confirm Logout</button>
+    </form>
+    <a href="{% url 'dashboard' %}" class="block mt-4 text-center text-[var(--accent-teal)] hover:underline">Cancel</a>
+</div>
+{% endblock %}

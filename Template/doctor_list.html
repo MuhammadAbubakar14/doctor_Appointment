@@ -1,0 +1,28 @@
+<!-- myapp/templates/doctor_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Find Doctors | DocConnect{% endblock %}
+{% block header_title %}Find Doctors{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h2 class="text-3xl font-semibold text-[var(--text-primary)] font-['Poppins'] mb-6">Available Doctors</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for doctor in doctors %}
+            <div class="bg-[var(--bg-secondary)] p-6 rounded-lg shadow-lg glassmorphism transform hover:scale-105 transition-transform">
+                <h3 class="text-xl font-semibold text-[var(--text-primary)]">{{ doctor }}</h3>
+                <p class="text-[var(--text-primary)]"><strong>Specialty:</strong> {{ doctor.specialty }}</p>
+                <p class="text-[var(--text-primary)]"><strong>Bio:</strong> {{ doctor.bio|truncatewords:20 }}</p>
+                <p class="text-[var(--text-primary)]"><strong>Phone:</strong> {{ doctor.phone }}</p>
+                <a href="{% url 'book_appointment' %}?doctor_id={{ doctor.id }}" class="btn-ripple inline-block mt-4 bg-[var(--accent-teal)] text-white py-2 px-4 rounded-lg hover:bg-teal-600 font-semibold transition-colors">Book Appointment with {{ doctor }}</a>
+            </div>
+        {% empty %}
+            <p class="text-[var(--text-primary)]">No doctors available.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+<script>
+    gsap.from('.grid > div', { y: 50, opacity: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out', delay: 0.6 });
+</script>

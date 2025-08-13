@@ -1,0 +1,109 @@
+<!-- myapp/templates/dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | DocConnect{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h2 class="text-3xl font-semibold text-[var(--text-primary)] font-['Poppins'] mb-6">Welcome, {{ user.first_name }} {{ user.last_name }} ({{ role|capfirst }})</h2>
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-[var(--bg-secondary)] p-6 rounded-lg shadow-lg glassmorphism flex items-center space-x-4 transform hover:scale-105 transition-transform">
+            <div class="text-4xl">📅</div>
+            <div>
+                <h3 class="text-lg font-semibold text-[var(--text-primary)]">Appointments</h3>
+                <p class="text-2xl font-bold text-[var(--accent-teal)]">{{ appointments.count }}</p>
+            </div>
+        </div>
+        <div class="bg-[var(--bg-secondary)] p-6 rounded-lg shadow-lg glassmorphism flex items-center space-x-4 transform hover:scale-105 transition-transform">
+            <div class="text-4xl">👥</div>
+            <div>
+                <h3 class="text-lg font-semibold text-[var(--text-primary)]">Patients</h3>
+                <p class="text-2xl font-bold text-[var(--accent-teal)]">{{ patients_count }}</p>
+            </div>
+        </div>
+        <div class="bg-[var(--bg-secondary)] p-6 rounded-lg shadow-lg glassmorphism flex items-center space-x-4 transform hover:scale-105 transition-transform">
+            <div class="text-4xl">🩺</div>
+            <div>
+                <h3 class="text-lg font-semibold text-[var(--text-primary)]">Doctors</h3>
+                <p class="text-2xl font-bold text-[var(--accent-teal)]">{{ doctors_count }}</p>
+            </div>
+        </div>
+    </div>
+    <!-- Appointments Table -->
+    <div class="bg-[var(--bg-secondary)] p-6 rounded-lg shadow-lg glassmorphism">
+        <h3 class="text-xl font-semibold text-[var(--text-primary)] mb-4">Your Appointments</h3>
+        {% if appointments %}
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse">
+                    <thead>
+                        <tr class="bg-[var(--accent-blue)] text-white">
+                            <th class="p-3 text-left">Doctor/Patient</th>
+                            <th class="p-3 text-left">Date</th>
+                            <th class="p-3 text-left">Reason</th>
+                            <th class="p-3 text-left">Status</th>
+                            <th class="p-3 text-left">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                            <tr class="border-b border-gray-200 hover:bg-[var(--accent-teal)]/10">
+                                <td class="p-3">
+                                    {% if role == 'patient' %}
+                                        {{ appointment.doctor }}
+                                    {% else %}
+                                        {{ appointment.patient }}
+                                    {% endif %}
+                                </td>
+                                <td class="p-3">{{ appointment.appointment_date }}</td>
+                                <td class="p-3">{{ appointment.reason|truncatewords:10 }}</td>
+                                <td class="p-3">{{ appointment.status }}</td>
+                                <td class="p-3">
+                                    {% if appointment.status == 'Scheduled' %}
+                                        <a href="{% url 'cancel_appointment' appointment.id %}" class="text-[var(--accent-teal)] hover:underline">Cancel</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-[var(--text-primary)]">No appointments found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+<!-- Add to dashboard.html below <h3>Your Appointments</h3> -->
+<div class="bg-[var(--bg-secondary)] p-6 rounded-lg shadow-lg glassmorphism mt-6">
+    <h3 class="text-xl font-semibold text-[var(--text-primary)] mb-4">Today's Stats</h3>
+    <canvas id="dashboardChart" class="w-full h-64"></canvas>
+</div>
+<script>
+    const ctx = document.getElementById('dashboardChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Appointments', 'Patients', 'Doctors'],
+            datasets: [{
+                label: "Today's Stats",
+                data: [{{ appointments.count }}, {{ patients_count }}, {{ doctors_count }}],
+                backgroundColor: ['rgba(30, 58, 138, 0.6)', 'rgba(45, 212, 191, 0.6)', 'rgba(245, 158, 11, 0.6)'],
+                borderColor: ['rgba(30, 58, 138, 1)', 'rgba(45, 212, 191, 1)', 'rgba(245, 158, 11, 1)'],
+                borderWidth: 1,
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: getComputedStyle(document.body).getPropertyValue('--text-primary') } } },
+            scales: {
+                x: { ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-primary') } },
+                y: { beginAtZero: true, ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-primary') } }
+            },
+            animation: { duration: 1000, easing: 'easeOutQuart' }
+        }
+    });
+</script>

@@ -1,0 +1,38 @@
+<!-- myapp/templates/book_appointment.html -->
+{% extends 'base.html' %}
+
+{% block title %}Book Appointment | DocConnect{% endblock %}
+{% block header_title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="bg-[var(--bg-secondary)] p-6 rounded-lg shadow-lg glassmorphism max-w-md mx-auto">
+    <h2 class="text-2xl font-semibold text-[var(--text-primary)] font-['Poppins'] mb-6">Book an Appointment</h2>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-[var(--text-primary)]">{{ field.label }}</label>
+                {% if field.name == 'doctor' %}
+                    <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)]">
+                        {% for doctor in field.field.queryset %}
+                            <option value="{{ doctor.id }}" {% if field.value == doctor.id|add:"0" %}selected{% endif %}>{{ doctor }}</option>
+                        {% endfor %}
+                    </select>
+                {% elif field.name == 'appointment_date' %}
+                    <input type="datetime-local" name="{{ field.name }}" id="{{ field.id_for_label }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)]" {% if field.value %}value="{{ field.value|date:'Y-m-d\TH:i' }}"{% endif %}>
+                {% else %}
+                    <textarea name="{{ field.name }}" id="{{ field.id_for_label }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)]" rows="3">{% if field.value %}{{ field.value }}{% endif %}</textarea>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="error text-red-600 text-sm mt-1">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn-ripple w-full bg-[var(--accent-blue)] text-white py-2 rounded-lg hover:bg-blue-800 font-semibold transition-colors">Book</button>
+    </form>
+</div>
+{% endblock %}
+
+<script>
+    gsap.from('.form-group', { y: 30, opacity: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out', delay: 0.6 });
+</script>
